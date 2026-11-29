@@ -80,10 +80,11 @@ export PATH="$HOME/.bun-1.4.2/bin:$HOME/.cargo/bin:$PATH" EXACT_FEEDBACK=0
 1. Write one spec issue. Make one GitHub milestone for the batch.
 2. Split the spec into ticket issues (FR, NFR, HLD, LLD, acceptance). Add each ticket to the milestone.
 3. Use one worktree and one session for each ticket.
-4. Open each PR from `feat/<ticket>` into `main`. Fill in `.github/pull_request_template.md`. Update from `main` before the merge.
-5. For the batch review, run `/code-review` over the commit range of the milestone.
-6. Cut a release branch `release/<platform>/vX.Y` from `main`. Patch versions use the same branch.
-7. Fix a bug in `main` first. Then add the label `backport-<platform>` to that PR.
+4. Open each PR from `feat/<ticket>` into `main`, with `.github/pull_request_template.md` filled in.
+5. Before the merge, keep the branch up to date with `main`.
+6. For the batch review, run `/code-review` over the commit range of the milestone.
+7. Cut a release branch `release/<platform>/vX.Y` from `main`. Patch versions use the same branch.
+8. Fix a bug in `main` first. Then cherry-pick the fix by hand into a PR to `release/<platform>/vX.Y`.
 
 ## How to work
 

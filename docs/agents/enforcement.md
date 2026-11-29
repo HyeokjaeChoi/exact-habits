@@ -56,7 +56,7 @@ Status: EXISTS, NEW, CHANGED, LATER.
 | 10 | Keep each testId in `SPEC.md` | `bun exact.mjs test web` (`app.test.contract` taps by testId) | EXISTS |
 | 11 | No bare `git stash`, no `git stash pop` | `permissions.deny`: four `Bash(...)` rules | NEW |
 | 12 | No push to `main`; a PR is necessary | ruleset `protect-main` (PR, no force push, no deletion, no bypass actor) | EXISTS |
-| 13 | Workflow steps 1-7 (ADR-0002, decision 1) | judgement: doc only | CHANGED text |
+| 13 | Workflow steps 1-8 (ADR-0002, decision 1) | judgement: doc only | CHANGED text |
 | 14 | One simulator for each parallel session | judgement: doc only | NEW text |
 | 15 | A test does not end with a sheet open | `bun exact.mjs verify ios` reports the a11y tree as unread | EXISTS |
 |   |   | `.claude/rules/code.md` | NEW |
@@ -87,8 +87,8 @@ Status: EXISTS, NEW, CHANGED, LATER.
 | 32 | Only a deploy key creates a `*/v*` tag | ruleset `protect-tags` | EXISTS |
 | 33 | Each PR has Summary, Evidence and Merge Danger; a `release/**` PR completes the checklist | `.github/pull_request_template.md` | NEW |
 |   |   | judgement: AI review is advice, not a required check |   |
-| 34 | Fix `main` first; then add the label `backport-<platform>` | judgement: doc only | NEW text |
-|   |   | workflow: the label opens a cherry-pick PR into the release branch | LATER |
+| 34 | Fix `main` first; then cherry-pick the fix into a PR to the release branch | judgement: doc only (by hand now) | NEW text |
+|   |   | workflow: the label `backport-<platform>` opens the cherry-pick PR | LATER |
 
 ## Gate rules
 

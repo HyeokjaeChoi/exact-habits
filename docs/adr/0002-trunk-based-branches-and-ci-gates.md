@@ -1,6 +1,6 @@
 # ADR-0002: trunk-based branches, release branches for each platform, and CI gates
 
-Status: accepted, 2026-11-28. Not yet applied. `AGENTS.md` still shows the old workflow (`feat/<batch>`).
+Status: accepted, 2026-11-28. PR #35 applies decisions 1 and 5. PR #37 applies decision 3. The owner's rulesets apply decision 4.
 
 ## Context
 
@@ -26,6 +26,8 @@ Rejected: git-flow and GitHub flow.
 - A tag is `<platform>/vX.Y.Z`. Each platform has its own semver.
 - The store build number is the `run_number` of GitHub Actions.
 - Only a workflow creates a tag. It creates the tag only when the gates of the release branch head are green.
+- The workflow pushes the tag over SSH with the deploy key in the secret `RELEASE_TAG_KEY`. `GITHUB_TOKEN` creates the GitHub Release only.
+- Reason: on a personal repo, GitHub refuses the GitHub Actions app as a bypass actor (HTTP 422).
 - The same workflow creates a GitHub Release.
 
 ## Decision 3: CI gates
@@ -53,7 +55,7 @@ The owner sets the rulesets. An agent writes the spec only.
 |---|---|---|
 | `protect-main` | `main` | The normal gates are required. The branch must be up to date. |
 | `protect-release` | `release/**` | The normal gates and the native job of the platform are required. PR only. No deletion. |
-| `protect-tags` | `*/v*` | Only GitHub Actions creates a tag (bypass). |
+| `protect-tags` | `*/v*` | Only the deploy key `release-tags` creates a tag (bypass). |
 
 ## Decision 5: review and the PR template
 
