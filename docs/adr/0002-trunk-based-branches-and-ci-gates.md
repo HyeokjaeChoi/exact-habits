@@ -1,8 +1,8 @@
 # ADR-0002: trunk-based branches, release branches for each platform, and CI gates
 
 Status: accepted, 2026-11-28. Changed 2026-11-29: decisions 2 and 4 name the deploy key.
-Applied: PR #35 applies decisions 1 and 5. PR #37 applies the normal gate of decision 3.
-Not yet applied: the release gate and the nightly gate. The rulesets require `unit` only. The live state is in `docs/agents/enforcement.md`.
+Applied: PR #35 applies decision 1 (except the backport workflow) and decision 5. PR #37 applies the normal gate of decision 3.
+Not yet applied: the backport workflow, the tag and Release workflow (decision 2), the release gate and the nightly gate. The rulesets require `unit` only. The live state is in `docs/agents/enforcement.md`.
 
 ## Context
 

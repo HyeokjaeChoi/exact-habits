@@ -85,6 +85,7 @@ Status: EXISTS, NEW, CHANGED, LATER.
 |   |   | judgement: the branch name `feat/<ticket>` is doc only |   |
 | 31 | A `release/**` branch changes by PR only and is not deleted | ruleset `protect-release`: PR only, no deletion, `unit` required | EXISTS |
 | 32 | Only a deploy key creates a `*/v*` tag | ruleset `protect-tags` | EXISTS |
+|   |   | judgement: `release-tags` stays the only write deploy key; the bypass covers each deploy key | NEW text |
 | 33 | Each PR has Summary, Evidence and Merge Danger; a `release/**` PR completes the checklist | `.github/pull_request_template.md` | NEW |
 |   |   | judgement: AI review is advice, not a required check |   |
 | 34 | Fix `main` first; then cherry-pick the fix into a PR to the release branch | judgement: doc only (by hand now) | NEW text |
