@@ -77,12 +77,13 @@ export PATH="$HOME/.bun-1.4.2/bin:$HOME/.cargo/bin:$PATH" EXACT_FEEDBACK=0
 
 ## Workflow
 
-1. Write one spec issue.
-2. Split the spec into ticket issues (FR, NFR, HLD, LLD, acceptance).
+1. Write one spec issue. Make one GitHub milestone for the batch.
+2. Split the spec into ticket issues (FR, NFR, HLD, LLD, acceptance). Add each ticket to the milestone.
 3. Use one worktree and one session for each ticket.
-4. Open each ticket PR into `feat/<batch>`.
-5. Run the integration verify on `feat/<batch>`. Then run `/code-review`.
-6. Open one PR from `feat/<batch>` into `main`. The `main` ruleset requires a PR.
+4. Open each PR from `feat/<ticket>` into `main`. Fill in `.github/pull_request_template.md`. Update from `main` before the merge.
+5. For the batch review, run `/code-review` over the commit range of the milestone.
+6. Cut a release branch `release/<platform>/vX.Y` from `main`. Patch versions use the same branch.
+7. Fix a bug in `main` first. Then add the label `backport-<platform>` to that PR.
 
 ## How to work
 
