@@ -15,29 +15,40 @@ on:
 permissions:
   contents: read
 
+# A newer push to a pull request stops the run of the push before it.
+# A run on main is never stopped.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   unit:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 20
     env:
       EXACT: ${{ github.workspace }}/exact
     steps:
       - uses: actions/checkout@v6
         with:
           path: habits
+          persist-credentials: false
 
       # actions/checkout needs the full SHA. `.exact-commit` holds a short SHA.
       - name: Exact commit
         id: exact
         env:
           GH_TOKEN: ${{ github.token }}
-        run: echo "sha=$(gh api "repos/expo/exact/commits/$(cat habits/.exact-commit)" --jq .sha)" >> "$GITHUB_OUTPUT"
+        run: |
+          sha=$(gh api "repos/expo/exact/commits/$(cat habits/.exact-commit)" --jq .sha)
+          test -n "$sha"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
 
       - uses: actions/checkout@v6
         with:
           repository: expo/exact
           ref: ${{ steps.exact.outputs.sha }}
           path: exact
+          persist-credentials: false
 
       - uses: oven-sh/setup-bun@v2
         with:

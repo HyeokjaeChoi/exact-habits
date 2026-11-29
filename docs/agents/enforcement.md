@@ -68,11 +68,11 @@ Status: EXISTS, NEW, CHANGED, LATER.
 | 22 | `.contract` and `.ts` files have the standard format | `pre-commit` hook: `contract fmt` and `oxfmt` format the staged files | NEW |
 |   |   | Claude Code `PostToolUse` hook: formats the edited file | NEW |
 |   |   | CI: `oxfmt --check` for `.ts` | NEW |
-|   |   | CI: `contract fmt --check` | LATER |
+|   |   | CI: `contract fmt --check` | NEW |
 | 23 | `app.contract` and `app.ts` build with no error | `pre-commit` hook: `contract build app.contract --json --errors-only` | NEW |
 | 24 | `.ts` files pass `oxlint` (default rules, `correctness` as errors) | `pre-commit` hook and CI: `oxlint` | NEW |
 | 25 | The web tests pass before a push | `pre-push` hook: `scripts/gate.sh full` | NEW |
-|   |   | CI: `bun exact.mjs test web` | LATER |
+|   |   | CI: `bun exact.mjs test web` | NEW |
 | 26 | The Exact checkout is at the commit in `.exact-commit` | `pre-push` hook: `scripts/gate.sh full` | NEW |
 | 27 | The dependencies match `bun.lock` | CI: `bun install --frozen-lockfile` | NEW |
 | 28 | Do not skip the git hooks (`--no-verify`, `commit -n`); do not change `core.hooksPath` | Claude Code `PreToolUse` hook on `Bash` | NEW |
