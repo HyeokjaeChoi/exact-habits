@@ -4,7 +4,8 @@ name: test
 # unit tests and repo rules (rules.test.ts), the Exact commit check and the web tests.
 # The job checks out expo/exact at the commit in `.exact-commit`.
 # The cache holds Exact's tool set (`bun scripts/tools.mjs keep`): the compiled Contract compiler,
-# the web compiler and the web modules. The cache key is the Exact commit.
+# the web compiler and the web modules. It also holds the Chromium that `test web` runs.
+# The cache key is the Exact commit.
 
 on:
   pull_request:
@@ -50,14 +51,16 @@ jobs:
         id: tools
         uses: actions/cache/restore@v6
         with:
-          path: ~/.cache/exact/tools
+          path: |
+            ~/.cache/exact
+            ~/.cache/ms-playwright
           key: exact-tools-${{ runner.os }}-${{ steps.exact.outputs.sha }}
 
       - name: Build the Exact tool set
         if: steps.tools.outputs.cache-hit != 'true'
         working-directory: exact
         run: |
-          rustup show active-toolchain || rustup toolchain install
+          bun scripts/exact.mjs setup --platform web
           bun scripts/tools.mjs keep
 
       # Save before the checks, so a failed check still keeps the tool set.
@@ -65,7 +68,9 @@ jobs:
         if: steps.tools.outputs.cache-hit != 'true'
         uses: actions/cache/save@v6
         with:
-          path: ~/.cache/exact/tools
+          path: |
+            ~/.cache/exact
+            ~/.cache/ms-playwright
           key: ${{ steps.tools.outputs.cache-primary-key }}
 
       - name: App dependencies
