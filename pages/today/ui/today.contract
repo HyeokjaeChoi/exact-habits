@@ -1,0 +1,111 @@
+use Badge, EmptyState from "exact:content"
+use Habit, Time from "../../../shared/api/sources.contract"
+use iconOf, tintOf from "../../../shared/lib/format.contract"
+use suggestions from "../../../shared/config/suggestions.contract"
+
+// SEAM (fixed by SPEC.md): these fns keep their names and signatures.
+fn streakText(n: number): string = n == 0 ? "No streak" : `${n}-day streak`
+fn rowLabel(h: Habit): string = h.streak > 0 ? `Details for ${h.name}, ${streakText(h.streak)}` : `Details for ${h.name}`
+
+// The today route: the habit list, today's progress and the empty state.
+component TodayPage
+  props
+    entry: string
+    shown: number
+    time: Time
+    habits: Habit[]
+    failed: bool
+    loading: bool
+    doneCount: number
+    fraction: number
+    openAdd: action
+    reload: action
+    quickAdd: action
+    toggle: action
+    remove: action
+  view
+    column navigationKey=entry
+      navigationSplit="split"
+      navigationScroll="habit-list"
+      position="absolute"
+      inset=0
+      display="flex"
+      flex-direction="column"
+      header display="flex" align-items="center"
+        text "Today" role="heading" aria-level=1 flex=1
+        text formatDate(shown, time.utcOffset, "medium") testId="today-date"
+        button press=openAdd aria-label="Add Habit" testId="add-habit"
+          image "symbol:add"
+      if failed
+        EmptyState(
+          symbol="symbol:alert",
+          title="Can’t Open Habits",
+          message="Something went wrong reading them."
+        )
+          button press=reload testId="retry"
+            text "Try Again"
+      else if habits.length == 0 and not loading
+        EmptyState(
+          symbol="symbol:sparkles",
+          title="Start a Habit",
+          message="Pick one to begin, or add your own."
+        )
+          column gap=8
+            for s in suggestions() key=s
+              button press=quickAdd(s)
+                buttonStyle="bordered"
+                min-height=44
+                aria-label=`Add ${s}`
+                testId=`quick-${s}`
+                text s
+            button press=openAdd buttonStyle="filled" min-height=44 testId="empty-add"
+              text "Add Habit"
+      else
+        list id="habit-list" appearance="auto" listStyle="inset-grouped" flex=1 min-height=0
+          if habits.length > 0
+            section
+              // One line over a thin native bar, stacked: side by side, a Mac sidebar squeezed the text to a letter a line.
+              column gap=6
+                text `${doneCount} of ${habits.length} done` color="-exact-secondary-label"
+                  testId="progress"
+                progress value=fraction aria-label="Today’s progress" testId="progress-bar"
+          section
+            for h in habits key=h.id
+              row delete=remove(h.id)
+                input type="checkbox"
+                  checked=h.doneToday
+                  change=toggle(h.id)
+                  aria-label=h.name
+                  testId=`check-${h.id}`
+                // The name and streak are the link to the detail, as a row pushes; the checkbox stays apart.
+                // Done is the checkbox's to say; the strike-through is decoration. The streak reaches a screen reader through the link's label.
+                link href=path("habit", h.id)
+                  aria-label=rowLabel(h)
+                  testId=`open-${h.id}`
+                  flex=1
+                  min-width=0
+                  min-height=44
+                  display="flex"
+                  flex-wrap="wrap"
+                  align-items="center"
+                  gap=8
+                  image iconOf(h.icon) color=tintOf(h.color)
+                    width=24
+                    flex-shrink=0
+                    aria-hidden=true
+                    testId=`icon-${h.id}`
+                  text h.name flex=1
+                    text-decoration=(h.doneToday ? "line-through" : "none")
+                    color=(h.doneToday ? "-exact-secondary-label" : "-exact-label")
+                    testId=`name-${h.id}`
+                  if h.streak > 0
+                    view testId=`streak-${h.id}`
+                      Badge(label=streakText(h.streak), tint=some("-exact-system-orange"))
+                  image "symbol:forward-chevron" aria-hidden=true
+      // The split's detail while no habit is selected (a wide window): ours, not the platform's "No Selection".
+      column navigationSplit="placeholder" min-height=0
+        EmptyState(
+          symbol="symbol:sparkles",
+          title="Select a Habit",
+          message="Its streak and history show here."
+        )

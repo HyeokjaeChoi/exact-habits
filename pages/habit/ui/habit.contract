@@ -1,0 +1,138 @@
+use DoneMark, EmptyState, SummaryCard from "exact:content"
+use DayMark, Habit from "../../../shared/api/sources.contract"
+use dayCount, dayOfMonth, iconOf, tintOf from "../../../shared/lib/format.contract"
+
+// SEAM (fixed by SPEC.md): these fns keep their names and signatures.
+fn nameOf(hs: Habit[], id: string): string = match first(hs.filter(h => h.id == id)) { case some(h) => h.name, case none => "" }
+fn dayLabel(d: DayMark): string = `${formatDate(d.day, 0, "month-day")}, ${d.done ? "done" : "not done"}`
+fn found(hs: Habit[], id: string): bool = hs.filter(h => h.id == id).length > 0
+
+// The habit route: the streak card, today's switch, the totals and the four-week history.
+component HabitPage
+  props
+    entry: string
+    id: string
+    habits: Habit[]
+    loading: bool
+    days: DayMark[]
+    today: string
+    toggle: action
+    toggleDay: action
+    askRemove: action
+    back: action
+  view
+    column navigationKey=entry
+      navigationScroll="habit-detail"
+      position="absolute"
+      inset=0
+      display="flex"
+      flex-direction="column"
+      header display="flex" align-items="center" justify-content="space-between"
+        text (found(habits, id) or loading ? nameOf(habits, id) : "Not Found") role="heading"
+          aria-level=2
+          testId="detail-title"
+        if found(habits, id)
+          button popovertarget="habit-menu" aria-label="More" testId="habit-menu"
+            image "symbol:more"
+      if found(habits, id)
+        column id="habit-menu" popover="auto" role="menu" aria-label="Habit"
+          button press=askRemove(id)
+            destructive=true
+            popovertarget="habit-menu"
+            popovertargetaction="hide"
+            testId="delete-habit"
+            text "Delete Habit"
+      if found(habits, id) or loading
+        list id="habit-detail" appearance="auto" listStyle="inset-grouped" flex=1 min-height=0
+          for h in habits.filter(x => x.id == id) key=h.id
+            // The hero: the current streak over its progress toward the best, in a transparent section so the part's own fill shows, centred and at most a phone wide.
+            section background-color="transparent"
+              row justify-content="center"
+                image iconOf(h.icon) color=tintOf(h.color)
+                  font="-exact-large-title"
+                  aria-hidden=true
+                  testId="detail-icon"
+              row
+                column flex=1
+                  min-width=0
+                  max-width="26.25rem"
+                  margin-left="auto"
+                  margin-right="auto"
+                  testId="detail-streak"
+                  SummaryCard(
+                    label="Current Streak",
+                    value=`${h.streak}`,
+                    detail=(h.streak == 1 ? "day in a row" : "days in a row"),
+                    progress=(h.best > 0 ? some(min(1, h.streak / h.best)) : none),
+                    symbol=none
+                  )
+            section
+              row
+                text "Done Today" flex=1
+                input type="checkbox" switch
+                  checked=h.doneToday
+                  change=toggle(h.id)
+                  aria-label="Done Today"
+                  testId="detail-check"
+            section
+              row
+                text "Best" flex=1
+                text dayCount(h.best) testId="detail-best"
+              row
+                text "Total" flex=1
+                text dayCount(h.total) testId="detail-total"
+            section
+              header
+                text "Last 4 Weeks"
+              row padding-top=8 padding-bottom=8 testId="history"
+                column flex=1 min-width=0 gap=8
+                  row aria-hidden=true
+                    for n in ["S", "M", "T", "W", "T", "F", "S"] key=n
+                      text n flex=1
+                        min-width=0
+                        text-align="center"
+                        font="-exact-footnote"
+                        color="-exact-secondary-label"
+                  for w in [0, 1, 2, 3] key=w
+                    row
+                      for d in days.slice(w * 7, w * 7 + 7) key=d.day
+                        if d.future
+                          view flex=1 min-width=0 aria-hidden=true testId=`future-${d.day}`
+                        else
+                          // Today's tint sits on a view around the button: a radius or fill on the button itself would paint a platform control.
+                          view flex=1
+                            min-width=0
+                            border-radius=8
+                            background-color=(d.day == today ? "-exact-tertiary-fill" : "transparent")
+                            button press=toggleDay(id, d.day, not d.done)
+                              width="100%"
+                              min-height=44
+                              aria-current=(d.day == today ? "date" : "")
+                              aria-label=dayLabel(d)
+                              testId=`day-${d.day}`
+                              DoneMark(caption=dayOfMonth(d.day), done=d.done)
+      else
+        EmptyState(
+          symbol="symbol:alert",
+          title="No Such Habit",
+          message="It may have been deleted."
+        )
+          button press=back buttonStyle="filled" testId="missing-back"
+            text "Back to Today"
+
+// The delete alert. The root draws it beside the routes, where it was before the split.
+component RemoveDialog
+  props
+    aimed: string
+    remove: action
+  view
+    dialog id="remove" role="alertdialog" aria-label="Delete Habit?"
+      text "Its history is deleted too."
+      button press=remove(aimed)
+        destructive=true
+        commandfor="remove"
+        command="close"
+        testId="remove-confirm"
+        text "Delete"
+      button commandfor="remove" command="close" testId="remove-cancel"
+        text "Cancel"

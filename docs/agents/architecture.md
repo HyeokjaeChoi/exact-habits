@@ -1,7 +1,7 @@
-# Architecture (target state, not yet applied)
+# Architecture
 
-Status: TARGET. The code is still flat: `app.contract`, `app.ts`, `streak.ts`.
-Do not move a file unless the ticket is the restructure ticket.
+Status: APPLIED for views (#25). TARGET for the data module: the code is still `app.ts` and `streak.ts`.
+Do not move a data file unless the ticket is the `HabitDb` ticket (#26).
 The decisions and their reasons are in `docs/adr/0001-habitdb-interface-and-fsd-pages-first.md`.
 
 ## Views: Feature-Sliced Design v2.1, pages first
@@ -14,6 +14,7 @@ pages/<today|habit|add>/
   ui/                     the page view: a child component
   model/                  the page state and actions: `members` files of the root
 shared/                   seam shapes, `fn`s and UI parts with no business meaning
+  api/  lib/  config/     segments: the seam shapes, the generic `fn`s, the suggestion list
 <page>.test.contract      end-to-end tests, at the root
 ```
 
@@ -91,7 +92,7 @@ Android comparison:
 
 ## Mechanical checks to add with the restructure
 
-Add these to `rules.test.ts`:
+Add these to `rules.test.ts`. Check 1 exists (#25).
 
 1. Read each `use … from "./…contract"` and `members "./…contract"` line. Fail if the import goes up, or across slices on one layer.
 2. Read each `import` in `model/**`. Fail if the path leaves `model/`.

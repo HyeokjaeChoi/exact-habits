@@ -1,0 +1,37 @@
+use Habit from "../../../shared/api/sources.contract"
+use suggestions, suggestionIcon from "../../../shared/config/suggestions.contract"
+
+// SEAM (fixed by SPEC.md): this fn keeps its name and signature.
+fn taken(hs: Habit[], name: string): bool = hs.filter(h => h.name.toLowerCase() == name.toLowerCase()).length > 0
+
+members Habits
+  state draftName = ""
+  state draftIcon = "sparkles"
+  state draftColor = "orange"
+  state refusal = ""
+  derive offered = suggestions().filter(s => not taken(habits, s))
+  derive saveError = match added { case some(r) => r.error, case none => "" }
+  derive saveHint = pending(added) ? "Saving…" : draftName.trim() == "" ? "Enter a name to save." : ""
+
+  action openAdd
+    draftName = ""
+    draftIcon = "sparkles"
+    draftColor = "orange"
+    refusal = ""
+    nav = push(nav, "/add")
+  action editName(v: string)
+    draftName = v
+  action save
+    if draftName.trim() != "" and not pending(added)
+      send added = addHabit(draftName.trim(), draftIcon, draftColor)
+  action pickIcon(v: string)
+    draftIcon = v
+  action pickColor(v: string)
+    draftColor = v
+  action useSuggestion(name: string)
+    draftName = name
+    draftIcon = suggestionIcon(name)
+  action afterSave
+    refusal = saveError
+    if saveError == "" and top(nav).name == "add"
+      nav = back(nav)

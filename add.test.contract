@@ -1,0 +1,125 @@
+test "a name is required; adding Read shows the row, its progress and no streak"
+  clock data
+  tap "empty-add"
+  clock settle
+  expect disabled "add-save"
+  expect text "add-hint" == "Enter a name to save."
+  type "add-name" "Read"
+  expect enabled "add-save"
+  expect text "add-hint" == ""
+  tap "add-save"
+  clock data
+  clock settle
+  expect tree missing "add-name"
+  expect text "name-1" == "Read"
+  expect text "progress" == "0 of 1 done"
+  expect tree has "progress-bar"
+  expect tree missing "streak-1"
+  expect tree missing "empty-add"
+
+test "a duplicate name is refused, case-insensitively, and the sheet stays open"
+  clock data
+  tap "empty-add"
+  clock settle
+  type "add-name" "Read"
+  tap "add-save"
+  clock data
+  clock settle
+  tap "add-habit"
+  clock settle
+  expect tree missing "add-error"
+  type "add-name" "read"
+  tap "add-save"
+  clock data
+  expect text "add-error" == "A habit called Read already exists."
+  expect tree has "add-name"
+  tap "add-cancel"
+  clock settle
+  expect tree missing "name-2"
+
+test "a suggestion in the add sheet fills the name without saving; once saved it is no longer offered"
+  clock data
+  tap "empty-add"
+  clock settle
+  expect tree has "suggest-Stretch"
+  expect tree has "suggest-Read"
+  tap "suggest-Stretch"
+  expect state draftName == "Stretch"
+  expect enabled "add-save"
+  expect tree has "add-name"
+  tap "add-save"
+  clock data
+  clock settle
+  expect text "name-1" == "Stretch"
+  tap "add-habit"
+  clock settle
+  expect tree has "suggest-Read"
+  expect tree missing "suggest-Stretch"
+  tap "add-cancel"
+  clock settle
+
+test "a suggestion is hidden when a habit has the name in any case"
+  clock data
+  tap "empty-add"
+  clock settle
+  type "add-name" "read"
+  tap "add-save"
+  clock data
+  clock settle
+  tap "add-habit"
+  clock settle
+  expect tree missing "suggest-Read"
+  expect tree has "suggest-Walk"
+  tap "add-cancel"
+  clock settle
+
+test "the pickers choose an icon and a colour; the row shows them; reopening resets them"
+  clock data
+  tap "empty-add"
+  clock settle
+  expect state draftIcon == "sparkles"
+  expect state draftColor == "orange"
+  tap "icon-picker"
+  tap "icon-book"
+  tap "color-picker"
+  tap "color-blue"
+  expect state draftIcon == "book"
+  expect state draftColor == "blue"
+  type "add-name" "Read"
+  tap "add-save"
+  clock data
+  clock settle
+  expect tree has "icon-1"
+  expect state habits.0.icon == "book"
+  expect state habits.0.color == "blue"
+  tap "add-habit"
+  clock settle
+  expect state draftIcon == "sparkles"
+  expect state draftColor == "orange"
+  tap "add-cancel"
+  clock settle
+
+test "a duplicate refused keeps the picked icon and colour; a suggestion sets its icon"
+  clock data
+  tap "quick-Read"
+  clock data
+  clock settle
+  expect state habits.0.icon == "book"
+  expect state habits.0.color == "orange"
+  tap "add-habit"
+  clock settle
+  tap "icon-picker"
+  tap "icon-star"
+  tap "color-picker"
+  tap "color-teal"
+  type "add-name" "read"
+  tap "add-save"
+  clock data
+  expect text "add-error" == "A habit called Read already exists."
+  expect state draftIcon == "star"
+  expect state draftColor == "teal"
+  tap "suggest-Meditate"
+  expect state draftIcon == "moon"
+  expect state draftColor == "teal"
+  tap "add-cancel"
+  clock settle

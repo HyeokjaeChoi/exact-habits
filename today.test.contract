@@ -1,0 +1,137 @@
+test "no habits shows the empty state; its button opens the add sheet and Cancel closes it"
+  clock data
+  expect tree has "empty-add"
+  expect tree has "quick-Read"
+  expect tree has "quick-Drink Water"
+  expect tree has "quick-Journal"
+  expect tree missing "progress"
+  expect tree missing "progress-bar"
+  tap "empty-add"
+  clock settle
+  expect tree has "add-name"
+  tap "add-cancel"
+  clock settle
+  expect tree missing "add-name"
+  expect tree has "empty-add"
+
+test "checking today starts a streak, survives a reload, and unchecking clears it"
+  epoch "2026-03-14T18:00:00Z"
+  time-zone "America/Los_Angeles"
+  clock data
+  tap "empty-add"
+  clock settle
+  type "add-name" "Read"
+  tap "add-save"
+  clock data
+  clock settle
+  expect tree missing "streak-1"
+  tap "check-1"
+  clock data
+  expect text "streak-1" == "1-day streak"
+  expect text "progress" == "1 of 1 done"
+  reload
+  clock data
+  expect state habits.0.doneToday == true
+  expect text "streak-1" == "1-day streak"
+  expect text "progress" == "1 of 1 done"
+  tap "check-1"
+  clock data
+  expect state habits.0.doneToday == false
+  expect tree missing "streak-1"
+  expect text "progress" == "0 of 1 done"
+
+test "a streak stays alive a day, grows, then breaks after a missed day"
+  epoch "2026-03-14T18:00:00Z"
+  time-zone "America/Los_Angeles"
+  clock data
+  expect text "today-date" == "Mar 14, 2026"
+  tap "empty-add"
+  clock settle
+  type "add-name" "Read"
+  tap "add-save"
+  clock data
+  clock settle
+  tap "check-1"
+  clock data
+  expect text "streak-1" == "1-day streak"
+  clock + 86400000
+  clock data
+  expect text "today-date" == "Mar 15, 2026"
+  expect text "streak-1" == "1-day streak"
+  expect text "progress" == "0 of 1 done"
+  tap "check-1"
+  clock data
+  expect text "streak-1" == "2-day streak"
+  expect text "progress" == "1 of 1 done"
+  clock + 172800000
+  clock data
+  expect text "today-date" == "Mar 17, 2026"
+  expect tree missing "streak-1"
+  tap "open-1"
+  clock settle
+  clock data
+  expect text "detail-best" == "2 days"
+  expect text "detail-total" == "2 days"
+  expect text "detail-streak" == "Current Streak0days in a row"
+
+test "the day turns over at local midnight"
+  epoch "2026-03-15T06:58:00Z"
+  time-zone "America/Los_Angeles"
+  clock data
+  expect text "today-date" == "Mar 14, 2026"
+  tap "empty-add"
+  clock settle
+  type "add-name" "Read"
+  tap "add-save"
+  clock data
+  clock settle
+  tap "check-1"
+  clock data
+  expect text "progress" == "1 of 1 done"
+  clock + 180000
+  clock data
+  expect text "today-date" == "Mar 15, 2026"
+  expect text "progress" == "0 of 1 done"
+  expect text "streak-1" == "1-day streak"
+
+test "the row's link says the habit and its streak to a screen reader"
+  epoch "2026-03-14T18:00:00Z"
+  time-zone "America/Los_Angeles"
+  clock data
+  tap "empty-add"
+  clock settle
+  type "add-name" "Read"
+  tap "add-save"
+  clock data
+  clock settle
+  tap "check-1"
+  clock data
+  tap "Details for Read, 1-day streak"
+  clock settle
+  clock data
+  expect text "detail-title" == "Read"
+
+test "tapping a suggestion on an empty Today adds that habit at once"
+  clock data
+  tap "quick-Read"
+  clock data
+  clock settle
+  expect text "name-1" == "Read"
+  expect text "progress" == "0 of 1 done"
+  expect tree missing "quick-Read"
+  expect tree missing "empty-add"
+
+test "a suggestion with a space in its name adds too"
+  clock data
+  tap "quick-Drink Water"
+  clock data
+  clock settle
+  expect text "name-1" == "Drink Water"
+
+test "quick-adding a suggestion stores its icon with the default colour"
+  clock data
+  tap "quick-Stretch"
+  clock data
+  clock settle
+  expect state habits.0.icon == "running"
+  expect state habits.0.color == "orange"

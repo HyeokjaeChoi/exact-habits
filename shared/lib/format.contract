@@ -1,0 +1,6 @@
+// SEAM (fixed by SPEC.md): these fns keep their names and signatures.
+fn dayCount(n: number): string = n == 1 ? "1 day" : `${n} days`
+fn dayOfMonth(day: string): string = day.slice(8).startsWith("0") ? day.slice(9) : day.slice(8)
+fn iconOf(icon: string): string = `symbol:${icon}`
+fn tintOf(c: string): string = `-exact-system-${c}`
+fn titled(s: string): string = `${s.slice(0, 1).toUpperCase()}${s.slice(1)}`

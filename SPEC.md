@@ -4,13 +4,15 @@ A daily habit tracker for web, iOS and macOS, built on Exact. Each file has one 
 
 | File | Owner | Holds |
 |---|---|---|
-| `app.contract` | UI | The view. Seam declarations are fixed (below). |
+| `app.contract` | UI | The routes, the root component, and the resources, mutations and actions that two or more pages use. |
+| `pages/<today\|habit\|add>/` | UI | Each page: its view in `ui/`, its state and actions in `model/` (`members` files of the root). |
+| `shared/` | UI | The seam shapes, the `fn`s with no business meaning, and the suggestion list. |
 | `app.ts`, `streak.ts`, `streak.test.ts` | Data | The SQLite data module and the pure streak math, with its unit test. |
-| `app.test.contract` | Tests | End-to-end tests by `testId`. |
+| `today.test.contract`, `habit.test.contract`, `add.test.contract` | Tests | End-to-end tests by `testId`, one file for each page. |
 
 ## Seam (do not change)
 
-The following in `app.contract` keep their names, arguments and types: the `routes`, the
+The following in `app.contract`, `pages/` and `shared/` keep their names, arguments and types: the `routes`, the
 `shape`s (`Habit` carries `icon` and `color`), the `fn`s, the `resource`/`mutation` lines, and the actions `step`, `back`, `follow`,
 `openAdd`, `editName`, `save`, `afterSave`, `toggle`, `toggleDay`, `askRemove` and `remove`. The UI may add
 state, derives, actions, `fn`s and components of its own.

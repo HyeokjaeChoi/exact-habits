@@ -1,0 +1,23 @@
+// SEAM (fixed by SPEC.md): the shapes that the sources answer.
+shape Time
+  epochAtZero: number
+  utcOffset: number
+
+shape Habit
+  id: string
+  name: string
+  icon: string
+  color: string
+  doneToday: bool
+  streak: number
+  best: number
+  total: number
+
+shape DayMark
+  day: string
+  done: bool
+  future: bool
+
+shape Reply
+  ok: bool
+  error: string
