@@ -317,7 +317,7 @@ test "an id that names nothing says Not Found, and Back returns to Today"
   type "app" "/habit/999"
   clock settle
   clock data
-  expect text "detail-title" == "Not Found (throwaway)"
+  expect text "detail-title" == "Not Found"
   expect tree missing "habit-menu"
   expect tree has "missing-back"
   tap "missing-back"
