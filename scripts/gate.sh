@@ -5,7 +5,7 @@
 #   scripts/gate.sh fast            format the staged files, then run the fast checks (pre-commit)
 #   scripts/gate.sh full            fast checks, the Exact commit check, the web tests (pre-push)
 #   scripts/gate.sh check           fast checks only (Claude Code Stop hook)
-#   scripts/gate.sh ci              checks that need no Exact checkout (CI)
+#   scripts/gate.sh ci              format checks, oxlint, unit tests, the Exact commit check, the web tests (CI)
 #   scripts/gate.sh format <file>…  format the named .contract and .ts files
 #
 # The checks read the working tree, not the index and not the pushed commits.
@@ -89,8 +89,14 @@ case ${1:-} in
     need_modules
     # shellcheck disable=SC2046
     node_modules/.bin/oxfmt --check $(git ls-files '*.ts')
+    for file in $(git ls-files '*.contract'); do
+      bun exact.mjs contract fmt --check "$file" ||
+        fail "$file is not formatted. Run: scripts/gate.sh format $file"
+    done
     lint
     bun test
+    exact_commit
+    bun exact.mjs test web
     ;;
   format)
     shift

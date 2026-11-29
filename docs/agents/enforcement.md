@@ -13,7 +13,7 @@ The full reasoning is in [claude-md-plan.md](claude-md-plan.md).
 | `bun test` (`rules.test.ts`) | hard in CI and in the `pre-commit` hook | test output | yes |
 | Git hooks (`.githooks/`, `scripts/gate.sh`) | hard after `git config core.hooksPath .githooks`; `--no-verify` skips them | hook output | yes |
 | Claude Code hooks (`scripts/claude-hook.sh`) | hard, Claude Code only | stderr on exit 2 | no |
-| `bun exact.mjs test web` | hard in the `pre-push` hook | hook output | yes |
+| `bun exact.mjs test web` | hard in the `pre-push` hook and in CI | hook output, PR checks | yes |
 | `bun exact.mjs test macos`, `verify web\|ios\|android` | hard when run; manual | command output | yes |
 | `permissions.deny` in `.claude/settings.json` | hard, Claude Code only | denial text | no |
 | Path-scoped rule (`.claude/rules/code.md`) | context, not a check | yes, when a matching file is read or edited | by link only |
@@ -69,12 +69,13 @@ Status: EXISTS, NEW, CHANGED, LATER.
 | 22 | `.contract` and `.ts` files have the standard format | `pre-commit` hook: `contract fmt` and `oxfmt` format the staged files | NEW |
 |   |   | Claude Code `PostToolUse` hook: formats the edited file | NEW |
 |   |   | CI: `oxfmt --check` for `.ts` | NEW |
-|   |   | CI: `contract fmt --check` | LATER |
+|   |   | CI: `contract fmt --check` | NEW |
 | 23 | `app.contract` and `app.ts` build with no error | `pre-commit` hook: `contract build app.contract --json --errors-only` | NEW |
 | 24 | `.ts` files pass `oxlint` (default rules, `correctness` as errors) | `pre-commit` hook and CI: `oxlint` | NEW |
 | 25 | The web tests pass before a push | `pre-push` hook: `scripts/gate.sh full` | NEW |
-|   |   | CI: `bun exact.mjs test web` | LATER |
+|   |   | CI: `bun exact.mjs test web` | NEW |
 | 26 | The Exact checkout is at the commit in `.exact-commit` | `pre-push` hook: `scripts/gate.sh full` | NEW |
+|   |   | CI: `scripts/gate.sh ci` | NEW |
 | 27 | The dependencies match `bun.lock` | CI: `bun install --frozen-lockfile` | NEW |
 | 28 | Do not skip the git hooks (`--no-verify`, `commit -n`); do not change `core.hooksPath` | Claude Code `PreToolUse` hook on `Bash` | NEW |
 |   |   | a person or another agent: judgement, doc only |   |
