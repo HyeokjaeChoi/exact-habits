@@ -1,6 +1,8 @@
 # ADR-0002: trunk-based branches, release branches for each platform, and CI gates
 
-Status: accepted, 2026-11-28. PR #35 applies decisions 1 and 5. PR #37 applies decision 3. The owner's rulesets apply decision 4.
+Status: accepted, 2026-11-28. Changed 2026-11-29: decisions 2 and 4 name the deploy key.
+Applied: PR #35 applies decisions 1 and 5. PR #37 applies the normal gate of decision 3.
+Not yet applied: the release gate and the nightly gate. The rulesets require `unit` only. The live state is in `docs/agents/enforcement.md`.
 
 ## Context
 
@@ -55,7 +57,7 @@ The owner sets the rulesets. An agent writes the spec only.
 |---|---|---|
 | `protect-main` | `main` | The normal gates are required. The branch must be up to date. |
 | `protect-release` | `release/**` | The normal gates and the native job of the platform are required. PR only. No deletion. |
-| `protect-tags` | `*/v*` | Only the deploy key `release-tags` creates a tag (bypass). |
+| `protect-tags` | `*/v*` | Only a deploy key creates a tag (bypass). GitHub cannot pick one key, so `release-tags` must stay the only write deploy key. |
 
 ## Decision 5: review and the PR template
 
