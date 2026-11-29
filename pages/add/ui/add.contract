@@ -1,4 +1,7 @@
-use iconOf, tintOf, titled from "../../../shared/lib/format.contract"
+use iconOf, tintOf from "../../../shared/lib/format.contract"
+
+// SEAM (fixed by SPEC.md): this fn keeps its name and signature.
+fn titled(s: string): string = `${s.slice(0, 1).toUpperCase()}${s.slice(1)}`
 
 // The add route: a modal sheet with the name field, the icon and colour pickers and the suggestions.
 component AddPage
@@ -73,7 +76,7 @@ component AddPage
                 button press=useSuggestion(s) aria-label=`Use ${s}` testId=`suggest-${s}`
                   text s
 
-// The icon and colour menus. The root draws them beside the routes, where they were before the split.
+// The icon and colour menus. The root draws them beside the routes.
 component AddMenus
   props
     draftIcon: string

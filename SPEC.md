@@ -73,7 +73,7 @@ Text formats come from the seam's `fn`s: `streakText(n)` is `1-day streak`,
   - Today's cell has `aria-current="date"` and a tertiary-fill rounded tint (on a view around the button).
   - `future-<YYYY-MM-DD>`: an empty, hidden, untappable cell for each day after today, so the grid stays aligned. A day has either `day-…` or `future-…`, never both.
 - `habit-menu`: the header's trailing "More" button (`symbol:more`, `aria-label="More"`) opening the menu `Habit` (`popover="auto" role="menu"`: a `UIMenu` bar item on iOS, a menu on macOS, a popover on web). Absent on `Not Found`.
-- `delete-habit`: the menu's one destructive item, `Delete Habit`, `askRemove(e.params.id)`; the alert `remove` then offers `remove-confirm` and `remove-cancel`. Confirming goes back to Today.
+- `delete-habit`: the menu's one destructive item, `Delete Habit`, `askRemove(id)`; the alert `remove` then offers `remove-confirm` and `remove-cancel`. Confirming goes back to Today.
 - `missing-back`: on `Not Found`, a button back to Today.
 
 **Add** (route `add`, `/add`, a modal sheet)

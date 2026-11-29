@@ -51,6 +51,7 @@ Status: EXISTS, NEW, CHANGED, LATER.
 | 9 | Change the seam only when the ticket names it; update `SPEC.md` in the same PR | AI review, criterion 2 | EXISTS |
 |   |   | `.claude/rules/code.md` and inline text | NEW |
 |   |   | judgement: doc only for "the ticket names it" |   |
+|   |   | `bun test`: the generated `Sources` types match a snapshot (architecture check 4) | LATER: `app.contract.d.ts` is git-ignored, and `gate.sh ci` has no Exact checkout to build it. Add the check after CI builds it (#37). |
 | 10 | Keep each testId in `SPEC.md` | `bun exact.mjs test web` (`<page>.test.contract` taps by testId) | EXISTS |
 | 11 | No bare `git stash`, no `git stash pop` | `permissions.deny`: four `Bash(...)` rules | NEW |
 | 12 | No push to `main`; a PR is necessary | ruleset `protect-main` (PR, no force push, no deletion, no bypass actor) | EXISTS |

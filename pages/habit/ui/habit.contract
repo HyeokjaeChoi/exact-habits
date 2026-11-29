@@ -1,8 +1,10 @@
 use DoneMark, EmptyState, SummaryCard from "exact:content"
 use DayMark, Habit from "../../../shared/api/sources.contract"
-use dayCount, dayOfMonth, iconOf, tintOf from "../../../shared/lib/format.contract"
+use iconOf, tintOf from "../../../shared/lib/format.contract"
 
 // SEAM (fixed by SPEC.md): these fns keep their names and signatures.
+fn dayCount(n: number): string = n == 1 ? "1 day" : `${n} days`
+fn dayOfMonth(day: string): string = day.slice(8).startsWith("0") ? day.slice(9) : day.slice(8)
 fn nameOf(hs: Habit[], id: string): string = match first(hs.filter(h => h.id == id)) { case some(h) => h.name, case none => "" }
 fn dayLabel(d: DayMark): string = `${formatDate(d.day, 0, "month-day")}, ${d.done ? "done" : "not done"}`
 fn found(hs: Habit[], id: string): bool = hs.filter(h => h.id == id).length > 0
@@ -120,7 +122,7 @@ component HabitPage
           button press=back buttonStyle="filled" testId="missing-back"
             text "Back to Today"
 
-// The delete alert. The root draws it beside the routes, where it was before the split.
+// The delete alert. The root draws it beside the routes.
 component RemoveDialog
   props
     aimed: string

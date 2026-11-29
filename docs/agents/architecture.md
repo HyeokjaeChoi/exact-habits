@@ -39,7 +39,7 @@ Rules:
 3. `shared/` imports from no other layer.
 4. Do not add `widgets/`.
 5. A page has `ui/` and `model/`. Add `api/`, `lib/` or `config/` only when a file goes into it.
-6. The public file of a slice has the slice name. Do not import other files of a slice from outside.
+6. The public file of a slice has the slice name. Do not import other files of a slice from outside. Exception: the `members` lines in `app.contract` name the `model/` files of each page.
 7. Name a file for its content, not for its technical role.
 8. The seam in `SPEC.md` does not change in the restructure.
 
@@ -92,7 +92,7 @@ Android comparison:
 
 ## Mechanical checks to add with the restructure
 
-Add these to `rules.test.ts`. Check 1 exists (#25).
+Add these to `rules.test.ts`. Check 1 exists (#25). Check 4 is LATER (`docs/agents/enforcement.md`, rule 9).
 
 1. Read each `use … from "./…contract"` and `members "./…contract"` line. Fail if the import goes up, or across slices on one layer.
 2. Read each `import` in `model/**`. Fail if the path leaves `model/`.
