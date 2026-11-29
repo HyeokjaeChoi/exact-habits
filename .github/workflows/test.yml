@@ -1,8 +1,11 @@
 name: test
 
-# `scripts/gate.sh ci`: the oxfmt check, oxlint, unit tests and repo rules (rules.test.ts).
-# `contract fmt --check` and `bun exact.mjs test web` in CI are a follow-up:
-# they need a checkout of expo/exact at the commit in `.exact-commit`.
+# `scripts/gate.sh ci` holds the checks: the oxfmt check, `contract fmt --check`, oxlint,
+# unit tests and repo rules (rules.test.ts), the Exact commit check and the web tests.
+# The job checks out expo/exact at the commit in `.exact-commit`.
+# The cache holds Exact's tool set (`bun scripts/tools.mjs keep`): the compiled Contract compiler,
+# the web compiler and the web modules. It also holds the Chromium that `test web` runs.
+# The cache key is the Exact commit.
 
 on:
   pull_request:
@@ -12,14 +15,79 @@ on:
 permissions:
   contents: read
 
+# A newer push to a pull request stops the run of the push before it.
+# Each push to main has its own group, so each main commit gets a result.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: true
+
 jobs:
   unit:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 20
+    env:
+      EXACT: ${{ github.workspace }}/exact
     steps:
       - uses: actions/checkout@v6
+        with:
+          path: habits
+          persist-credentials: false
+
+      # actions/checkout needs the full SHA. `.exact-commit` holds a short SHA.
+      - name: Exact commit
+        id: exact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha=$(gh api "repos/expo/exact/commits/$(cat habits/.exact-commit)" --jq .sha)
+          test -n "$sha"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v6
+        with:
+          repository: expo/exact
+          ref: ${{ steps.exact.outputs.sha }}
+          path: exact
+          persist-credentials: false
+
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.4.2
-      - run: bun install --frozen-lockfile
-      - run: scripts/gate.sh ci
+
+      - name: Exact dependencies
+        working-directory: exact
+        run: bun install --frozen-lockfile
+
+      - name: Restore the Exact tool set
+        id: tools
+        uses: actions/cache/restore@v6
+        with:
+          path: |
+            ~/.cache/exact
+            ~/.cache/ms-playwright
+          key: exact-tools-${{ runner.os }}-${{ steps.exact.outputs.sha }}
+
+      - name: Build the Exact tool set
+        if: steps.tools.outputs.cache-hit != 'true'
+        working-directory: exact
+        run: |
+          bun scripts/exact.mjs setup --platform web
+          bun scripts/tools.mjs keep
+
+      # Save before the checks, so a failed check still keeps the tool set.
+      - name: Save the Exact tool set
+        if: steps.tools.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: |
+            ~/.cache/exact
+            ~/.cache/ms-playwright
+          key: ${{ steps.tools.outputs.cache-primary-key }}
+
+      - name: App dependencies
+        working-directory: habits
+        run: bun install --frozen-lockfile
+
+      - name: gate
+        working-directory: habits
+        run: scripts/gate.sh ci
