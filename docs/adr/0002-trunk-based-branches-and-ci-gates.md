@@ -73,7 +73,7 @@ This round makes the tag and the GitHub Release only. These are later tickets:
 - Exact OTA: `bun exact.mjs deploy --platform <p> --yes`. It needs a signing key and an origin.
 - Store upload: TestFlight and Play internal. It needs credentials as secrets.
 
-## Decision 7: feature flags (pending)
+## Decision 7: feature flags (the client is chosen in ADR-0003)
 
 - PostHog supplies the flags and the analytics (`capture`).
 - This needs a device-id disclosure, a consent screen and a privacy-label update.
