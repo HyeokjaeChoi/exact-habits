@@ -1,6 +1,6 @@
 # ADR-0001: `HabitDb` interface, and Feature-Sliced Design with pages first
 
-Status: accepted, 2026-11-28. Not yet applied. The code is still flat.
+Status: accepted, 2026-11-28. Decision 2 applied (#25). Decision 1 not yet applied (#26).
 
 ## Context
 

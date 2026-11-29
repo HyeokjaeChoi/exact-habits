@@ -4,13 +4,15 @@ A daily habit tracker for web, iOS and macOS, built on Exact. Each file has one 
 
 | File | Owner | Holds |
 |---|---|---|
-| `app.contract` | UI | The view. Seam declarations are fixed (below). |
+| `app.contract` | UI | The routes, the root component, and the resources, mutations and actions that two or more pages use. |
+| `pages/<today\|habit\|add>/` | UI | Each page: its view in `ui/`, its state and actions in `model/` (`members` files of the root). |
+| `shared/` | UI | The seam shapes, the `fn`s with no business meaning, and the suggestion list. |
 | `app.ts`, `streak.ts`, `streak.test.ts` | Data | The SQLite data module and the pure streak math, with its unit test. |
-| `app.test.contract` | Tests | End-to-end tests by `testId`. |
+| `today.test.contract`, `habit.test.contract`, `add.test.contract` | Tests | End-to-end tests by `testId`, one file for each page. |
 
 ## Seam (do not change)
 
-The following in `app.contract` keep their names, arguments and types: the `routes`, the
+The following in `app.contract`, `pages/` and `shared/` keep their names, arguments and types: the `routes`, the
 `shape`s (`Habit` carries `icon` and `color`), the `fn`s, the `resource`/`mutation` lines, and the actions `step`, `back`, `follow`,
 `openAdd`, `editName`, `save`, `afterSave`, `toggle`, `toggleDay`, `askRemove` and `remove`. The UI may add
 state, derives, actions, `fn`s and components of its own.
@@ -71,7 +73,7 @@ Text formats come from the seam's `fn`s: `streakText(n)` is `1-day streak`,
   - Today's cell has `aria-current="date"` and a tertiary-fill rounded tint (on a view around the button).
   - `future-<YYYY-MM-DD>`: an empty, hidden, untappable cell for each day after today, so the grid stays aligned. A day has either `day-…` or `future-…`, never both.
 - `habit-menu`: the header's trailing "More" button (`symbol:more`, `aria-label="More"`) opening the menu `Habit` (`popover="auto" role="menu"`: a `UIMenu` bar item on iOS, a menu on macOS, a popover on web). Absent on `Not Found`.
-- `delete-habit`: the menu's one destructive item, `Delete Habit`, `askRemove(e.params.id)`; the alert `remove` then offers `remove-confirm` and `remove-cancel`. Confirming goes back to Today.
+- `delete-habit`: the menu's one destructive item, `Delete Habit`, `askRemove(id)`; the alert `remove` then offers `remove-confirm` and `remove-cancel`. Confirming goes back to Today.
 - `missing-back`: on `Not Found`, a button back to Today.
 
 **Add** (route `add`, `/add`, a modal sheet)

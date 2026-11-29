@@ -53,7 +53,8 @@ Status: EXISTS, NEW, CHANGED, LATER.
 | 9 | Change the seam only when the ticket names it; update `SPEC.md` in the same PR | AI review, criterion 2 | EXISTS |
 |   |   | `.claude/rules/code.md` and inline text | NEW |
 |   |   | judgement: doc only for "the ticket names it" |   |
-| 10 | Keep each testId in `SPEC.md` | `bun exact.mjs test web` (`app.test.contract` taps by testId) | EXISTS |
+|   |   | `bun test`: the generated `Sources` types match a snapshot (architecture check 4) | LATER: CI has an Exact checkout since #37. But `gate.sh ci` runs `bun test` before any build, so `app.contract.d.ts` (git-ignored) does not exist then. The check also needs a committed snapshot. Add the build step, the snapshot and the check in one ticket. |
+| 10 | Keep each testId in `SPEC.md` | `bun exact.mjs test web` (`<page>.test.contract` taps by testId) | EXISTS |
 | 11 | No bare `git stash`, no `git stash pop` | `permissions.deny`: four `Bash(...)` rules | NEW |
 | 12 | No push to `main`; a PR is necessary | ruleset `protect-main` (PR, no force push, no deletion, no bypass actor) | EXISTS |
 | 13 | Workflow steps 1-8 (ADR-0002, decision 1) | judgement: doc only | CHANGED text |
@@ -64,8 +65,8 @@ Status: EXISTS, NEW, CHANGED, LATER.
 | 17 | Think first, keep it simple, surgical changes, verify the goal | judgement: doc only | NEW text |
 | 18 | English text uses STE | judgement: doc only | NEW text |
 | 19 | Answers to the user are in Korean | user's global `CLAUDE.md`, plus inline text | EXISTS + NEW text |
-| 20 | Layer import rules (target architecture) | judgement: doc only now | NEW text |
-|   |   | `bun test`: import-boundary test | LATER |
+| 20 | Layer import rules (`docs/agents/architecture.md`) | `bun test`: `use` and `members` paths of `.contract` files | EXISTS |
+|   |   | `bun test`: `import` paths in `model/**` (data module, #26) | LATER |
 | 21 | The data module does not read the clock | Exact refuses `Date.now` (`SPEC.md`) | EXISTS |
 | 22 | `.contract` and `.ts` files have the standard format | `pre-commit` hook: `contract fmt` and `oxfmt` format the staged files | NEW |
 |   |   | Claude Code `PostToolUse` hook: formats the edited file | NEW |

@@ -17,16 +17,16 @@ Read beyond the diff: callers, callees and tests of each changed symbol. Report 
 
 | Changed path | Also read |
 |---|---|
-| `app.contract` | [SPEC.md](SPEC.md) "Seam (do not change)" and "Screens and testIds"; the actions and `fn`s the view calls; `app.test.contract` for the `testId`s it must keep. |
+| `app.contract`, `pages/`, `shared/` | [SPEC.md](SPEC.md) "Seam (do not change)" and "Screens and testIds"; the actions and `fn`s the view calls; the `<page>.test.contract` files for the `testId`s it must keep. |
 | `app.ts`, `streak.ts` | [SPEC.md](SPEC.md) "Streak rules" and the data seam table; `streak.test.ts`. |
-| `streak.test.ts`, `app.test.contract` | The behaviour they pin in [SPEC.md](SPEC.md); a test that changes to match new code needs the spec to change too. |
+| `streak.test.ts`, `*.test.contract` | The behaviour they pin in [SPEC.md](SPEC.md); a test that changes to match new code needs the spec to change too. |
 | `SPEC.md`, `AGENTS.md`, `docs/` | The code they describe. Code and spec must agree after the PR. |
 | `.github/`, `REVIEW.md` | [Evals](#evals): a change to the review itself is measured, not trusted. |
 
 ## Rules that matter most here
 
 - The seam in [SPEC.md](SPEC.md) does not change: `routes`, `shape`s, `fn`s, `resource` and `mutation` lines, and the actions `step`, `back`, `follow`, `openAdd`, `editName`, `save`, `afterSave`, `toggle`, `askRemove`, `remove`.
-- Owners: UI in `app.contract`; data and streak math in `app.ts`, `streak.ts`; tests in `streak.test.ts` and `app.test.contract`.
+- Owners: UI in `app.contract`, `pages/` and `shared/`; data and streak math in `app.ts`, `streak.ts`; tests in `streak.test.ts` and the `<page>.test.contract` files.
 - The data module never reads the clock; "today" arrives as an argument. Day arithmetic is calendar arithmetic on the `YYYY-MM-DD` key, never `ms ± 86400000` on local time.
 - Streak rules, uniqueness (case-insensitive habit names), idempotent `setDone`, and `removeHabit` deleting check-ins are specified in SPEC.md; a change to any of them needs the spec and its tests to change in the same PR.
 

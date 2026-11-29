@@ -1,0 +1,4 @@
+// SEAM (fixed by SPEC.md): these fns keep their names and signatures.
+// The today page and the add page both read this list. ADR-0001 adds no entities/ layer yet.
+fn suggestions(): string[] = ["Read", "Drink Water", "Stretch", "Meditate", "Walk", "Journal"]
+fn suggestionIcon(name: string): string = name == "Read" or name == "Journal" ? "book" : name == "Stretch" ? "running" : name == "Meditate" ? "moon" : name == "Walk" ? "walking" : "sparkles"

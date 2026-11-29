@@ -1,0 +1,11 @@
+use suggestionIcon from "../../../shared/config/suggestions.contract"
+
+members Habits
+  derive doneCount = habits.filter(h => h.doneToday).length
+  derive fraction = habits.length == 0 ? 0 : doneCount / habits.length
+
+  action quickAdd(name: string)
+    if not pending(added)
+      send added = addHabit(name, suggestionIcon(name), "orange")
+  action reload
+    refresh habits

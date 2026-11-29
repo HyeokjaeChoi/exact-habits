@@ -1,0 +1,105 @@
+use iconOf, tintOf from "../../../shared/lib/format.contract"
+
+// SEAM (fixed by SPEC.md): this fn keeps its name and signature.
+fn titled(s: string): string = `${s.slice(0, 1).toUpperCase()}${s.slice(1)}`
+
+// The add route: a modal sheet with the name field, the icon and colour pickers and the suggestions.
+component AddPage
+  props
+    entry: string
+    draftName: string
+    draftIcon: string
+    draftColor: string
+    refusal: string
+    saveHint: string
+    offered: string[]
+    saving: bool
+    back: action
+    save: action
+    editName: action
+    useSuggestion: action
+  view
+    column navigationKey=entry
+      navigationPresentation="modal"
+      navigationScroll="add-form"
+      position="absolute"
+      inset=0
+      display="flex"
+      flex-direction="column"
+      header display="flex" align-items="center" justify-content="space-between"
+        button id="back" press=back aria-label="Cancel" testId="add-cancel"
+          image "symbol:close"
+        text "New Habit" role="heading"
+        button press=save
+          buttonStyle="bordered-prominent"
+          aria-label="Save"
+          testId="add-save"
+          disabled=(draftName.trim() == "" or saving)
+          image "symbol:checkmark"
+      list id="add-form" appearance="auto" listStyle="inset-grouped" flex=1 min-height=0
+        section
+          row
+            column flex=1 min-width=0 gap=4
+              input value=draftName
+                input=editName
+                submit=save
+                placeholder="Name"
+                aria-label="Name"
+                autofocus=true
+                aria-invalid=(refusal != "")
+                testId="add-name"
+              if refusal != ""
+                text refusal font="-exact-footnote"
+                  color="-exact-system-red"
+                  testId="add-error"
+          footer
+            text saveHint testId="add-hint"
+        section
+          row
+            text "Icon" flex=1
+            button popovertarget="icon-menu"
+              aria-label=`Icon, ${titled(draftIcon)}`
+              testId="icon-picker"
+              image iconOf(draftIcon) color=tintOf(draftColor) aria-hidden=true
+          row
+            text "Colour" flex=1
+            button popovertarget="color-menu"
+              aria-label=`Colour, ${titled(draftColor)}`
+              testId="color-picker"
+              text titled(draftColor) color=tintOf(draftColor)
+        if offered.length > 0
+          section
+            header
+              text "Suggestions"
+            for s in offered key=s
+              row
+                button press=useSuggestion(s) aria-label=`Use ${s}` testId=`suggest-${s}`
+                  text s
+
+// The icon and colour menus. The root draws them beside the routes.
+component AddMenus
+  props
+    draftIcon: string
+    draftColor: string
+    pickIcon: action
+    pickColor: action
+  view
+    column id="icon-menu" popover="auto" role="menu" aria-label="Icon"
+      for i in ["sparkles", "book", "running", "walking", "heart", "moon", "star", "timer"] key=i
+        button role="menuitemradio"
+          aria-checked=(draftIcon == i)
+          press=pickIcon(i)
+          popovertarget="icon-menu"
+          popovertargetaction="hide"
+          testId=`icon-${i}`
+          image iconOf(i) aria-hidden=true
+          text titled(i)
+    column id="color-menu" popover="auto" role="menu" aria-label="Colour"
+      for c in ["orange", "red", "green", "blue", "purple", "teal"] key=c
+        button role="menuitemradio"
+          aria-checked=(draftColor == c)
+          press=pickColor(c)
+          popovertarget="color-menu"
+          popovertargetaction="hide"
+          testId=`color-${c}`
+          text titled(c)

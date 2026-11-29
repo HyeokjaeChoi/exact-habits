@@ -7,7 +7,7 @@ paths:
 
 # Code rules
 
-These rules describe the code as it is now. The target layout is in `docs/agents/architecture.md`.
+These rules describe the code as it is now. The layout and the layer rules are in `docs/agents/architecture.md`.
 
 ## Seam
 
@@ -17,12 +17,14 @@ These rules describe the code as it is now. The target layout is in `docs/agents
 
 ## Views (`*.contract`)
 
+- A page view is in `pages/<page>/ui/<page>.contract`. Its state and actions are in `pages/<page>/model/`.
+- A file imports only from a lower layer or from its own slice. `rules.test.ts` checks it.
 - Use `symbol:` roles. Do not use `symbol:sf/…`. Those symbols are blank on web and Android.
 - Use system colour roles: `-exact-system-<name>`, `-exact-*-label`. Do not use hex or rgb colours.
 - An image in a route header makes macOS draw the whole header in the page (`header-item-left-out`).
 - Keep each testId that `SPEC.md` lists.
 
-## Tests (`app.test.contract`)
+## Tests (`<page>.test.contract`)
 
 - Do not end a test with a sheet open. End with `tap "add-cancel"`.
 - If a sheet stays open, `verify ios` reports the a11y tree as unread.

@@ -1,0 +1,3 @@
+// SEAM (fixed by SPEC.md): these fns keep their names and signatures.
+fn iconOf(icon: string): string = `symbol:${icon}`
+fn tintOf(c: string): string = `-exact-system-${c}`

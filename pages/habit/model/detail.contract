@@ -1,0 +1,8 @@
+members Habits
+  state aimed = ""
+
+  action toggleDay(id: string, day: string, done: bool)
+    send checked = setDone(id, day, done)
+  action askRemove(id: string)
+    aimed = id
+    showModal("remove")
