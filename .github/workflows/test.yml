@@ -16,10 +16,10 @@ permissions:
   contents: read
 
 # A newer push to a pull request stops the run of the push before it.
-# A run on main is never stopped.
+# Each push to main has its own group, so each main commit gets a result.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: true
 
 jobs:
   unit:
