@@ -8,7 +8,7 @@ routes nav
     habit "/habit/:id"
     add "/add"
 
-shape   Time
+shape Time
   epochAtZero: number
   utcOffset: number
 
