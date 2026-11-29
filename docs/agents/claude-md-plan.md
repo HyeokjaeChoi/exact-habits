@@ -3,6 +3,7 @@
 Status: APPLIED on branch `chore/claude-tooling`.
 Scope: agent instructions for `HyeokjaeChoi/exact-habits`.
 Keep this file as the decision record. The live table is [enforcement.md](enforcement.md).
+The Workflow text in this plan is history. ADR-0002 replaced it: a ticket PR now goes into `main`. The live text is in [AGENTS.md](../../AGENTS.md).
 
 Review changes at apply time:
 

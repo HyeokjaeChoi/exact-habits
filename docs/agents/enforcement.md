@@ -20,6 +20,7 @@ The full reasoning is in [claude-md-plan.md](claude-md-plan.md).
 | hookify `block` | soft: fails open | only "Blocked by hook" | no |
 | hookify `warn` | none for the model | no | no |
 | AI review (`ai-review.yml`) | advisory, label-triggered | PR comment | yes |
+| PR template (`.github/pull_request_template.md`) | text; `gh pr create --body` does not use it | only when the agent reads it | yes |
 | Inline text in `AGENTS.md` | judgement | yes, each session | yes |
 
 `[src]` hookify fails open. Its hook exits 0 on each error, and it loads rules from `.claude/` relative to the current directory.
@@ -47,7 +48,8 @@ Status: EXISTS, NEW, CHANGED, LATER.
 |   |   | Claude Code `Stop` hook: `scripts/gate.sh check` on a dirty tree | NEW |
 |   |   | hookify `warn-commit-without-tests` (human-visible) | CHANGED |
 |   |   | `bun exact.mjs test macos` (manual) | EXISTS |
-| 8 | Platform verify at the end of a batch | `bun exact.mjs verify web\|ios\|android` (manual) | EXISTS |
+| 8 | Platform verify before a release | `bun exact.mjs verify web\|ios\|android` (manual) | EXISTS |
+|   |   | CI: native check of the platform on each PR into `release/<platform>/**` | LATER |
 | 9 | Change the seam only when the ticket names it; update `SPEC.md` in the same PR | AI review, criterion 2 | EXISTS |
 |   |   | `.claude/rules/code.md` and inline text | NEW |
 |   |   | judgement: doc only for "the ticket names it" |   |
@@ -55,7 +57,7 @@ Status: EXISTS, NEW, CHANGED, LATER.
 | 10 | Keep each testId in `SPEC.md` | `bun exact.mjs test web` (`<page>.test.contract` taps by testId) | EXISTS |
 | 11 | No bare `git stash`, no `git stash pop` | `permissions.deny`: four `Bash(...)` rules | NEW |
 | 12 | No push to `main`; a PR is necessary | ruleset `protect-main` (PR, no force push, no deletion, no bypass actor) | EXISTS |
-| 13 | Workflow steps 1-5 | judgement: doc only | NEW text |
+| 13 | Workflow steps 1-8 (ADR-0002, decision 1) | judgement: doc only | CHANGED text |
 | 14 | One simulator for each parallel session | judgement: doc only | NEW text |
 | 15 | A test does not end with a sheet open | `bun exact.mjs verify ios` reports the a11y tree as unread | EXISTS |
 |   |   | `.claude/rules/code.md` | NEW |
@@ -81,6 +83,15 @@ Status: EXISTS, NEW, CHANGED, LATER.
 |   |   | a person or another agent: judgement, doc only |   |
 | 29 | The git hooks are active in each clone | Claude Code `SessionStart` hook: `git config core.hooksPath .githooks`, `bun install` | NEW |
 |   |   | a person: runs `git config core.hooksPath .githooks` one time |   |
+| 30 | A ticket PR goes into `main` and is up to date with `main` | ruleset `protect-main`: `unit` required, branch up to date | EXISTS |
+|   |   | judgement: the branch name `feat/<ticket>` is doc only |   |
+| 31 | A `release/**` branch changes by PR only and is not deleted | ruleset `protect-release`: PR only, no deletion, `unit` required | EXISTS |
+| 32 | Only a deploy key creates a `*/v*` tag | ruleset `protect-tags` | EXISTS |
+|   |   | judgement: `release-tags` stays the only write deploy key; the bypass covers each deploy key | NEW text |
+| 33 | Each PR has Summary, Evidence and Merge Danger; a `release/**` PR completes the checklist | `.github/pull_request_template.md` | NEW |
+|   |   | judgement: AI review is advice, not a required check |   |
+| 34 | Fix `main` first; then cherry-pick the fix into a PR to the release branch | judgement: doc only (by hand now) | NEW text |
+|   |   | workflow: the label `backport-<platform>` opens the cherry-pick PR | LATER |
 
 ## Gate rules
 
