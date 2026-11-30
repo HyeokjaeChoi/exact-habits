@@ -47,7 +47,7 @@ Rules learned from past reviews. The weekly learning job (`.github/workflows/ai-
 Format: `- L<n> (<category>): <rule in one or two sentences>. Evidence: PR #<a>, #<b>.`
 
 <!-- lessons:begin -->
-<!-- No lessons yet. -->
+- L1 (spec): When a PR changes an ADR in `docs/adr/` or `docs/agents/enforcement.md`, check each applied or not-yet-applied status claim against `.github/workflows/`, merged PRs and the other doc. Report a claim that names a missing workflow or contradicts them. Evidence: PR #35, #36.
 <!-- lessons:end -->
 
 ## Learning loop and evals
