@@ -47,7 +47,7 @@ Rules learned from past reviews. The weekly learning job (`.github/workflows/ai-
 Format: `- L<n> (<category>): <rule in one or two sentences>. Evidence: PR #<a>, #<b>.`
 
 <!-- lessons:begin -->
-<!-- No lessons yet. -->
+- L1 (spec): When a PR changes `docs/adr/` or `docs/agents/enforcement.md`, check each status claim (applied, not yet applied, LATER, a stated constraint) against `.github/workflows/` and the PRs merged since; report a claim that the live state contradicts. Evidence: PR #35, #36.
 <!-- lessons:end -->
 
 ## Learning loop and evals
