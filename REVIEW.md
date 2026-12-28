@@ -47,7 +47,7 @@ Rules learned from past reviews. The weekly learning job (`.github/workflows/ai-
 Format: `- L<n> (<category>): <rule in one or two sentences>. Evidence: PR #<a>, #<b>.`
 
 <!-- lessons:begin -->
-<!-- No lessons yet. -->
+- L1 (spec): When a PR changes an ADR status line or a `docs/agents/enforcement.md` rule, check each applied or LATER claim and its reason against the `.github/` workflows and merged PRs. A new ADR constraint needs a matching enforcement.md rule. Evidence: PR #35, #36.
 <!-- lessons:end -->
 
 ## Learning loop and evals
